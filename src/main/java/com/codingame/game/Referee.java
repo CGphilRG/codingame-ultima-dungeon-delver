@@ -314,11 +314,26 @@ public class Referee extends AbstractReferee {
         player.execute();
 
         try {
-            String line = player.getOutputs().get(0).trim();
+            String rawLine = player.getOutputs().get(0);
+            if (rawLine == null || rawLine.length() > 4096) {
+                gameManager.putMetadata("Gold", 0);
+                gameManager.loseGame("Avatar sent an invalid command line!");
+                return;
+            }
+            String line = rawLine.trim();
+            if (line.isEmpty()) {
+                gameManager.putMetadata("Gold", 0);
+                gameManager.loseGame("Avatar sent an empty command line!");
+                return;
+            }
             processCommand(line);
         } catch (TimeoutException e) {
             gameManager.putMetadata("Gold", 0);
             gameManager.loseGame("Avatar timed out in the dark!");
+            return;
+        } catch (Exception e) {
+            gameManager.putMetadata("Gold", 0);
+            gameManager.loseGame("Avatar sent a malformed command!");
             return;
         }
 
